@@ -1,0 +1,18 @@
+{
+  "name": "@bole/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Bole Index protocol: canonical records, signatures, Merkle batches and the deterministic rule engine shared by server, verifier and browser.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@noble/curves": "^2.0.0",
+    "@noble/hashes": "^2.0.0",
+    "jose": "^6.0.0"
+  }
+}

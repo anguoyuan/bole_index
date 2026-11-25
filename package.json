@@ -1,0 +1,29 @@
+{
+  "name": "bole-index",
+  "private": true,
+  "type": "module",
+  "description": "伯乐指数 Bole Index — rewarding scholars who recognise good work before it becomes famous. Verifiable via IPFS + Base.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "server",
+    "verifier",
+    "web",
+    "contracts"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "npm test -w @bole/core && npm test -w @bole/contracts",
+    "typecheck": "tsc -p tsconfig.json",
+    "build:web": "npm run build -w @bole/web",
+    "dev": "npm run build:web && node server/src/main.ts",
+    "verify": "node verifier/src/cli.ts",
+    "e2e": "npm run build -w @bole/contracts && node scripts/e2e.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

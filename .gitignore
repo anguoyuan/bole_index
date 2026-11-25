@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+web/dist/
+contracts/artifacts/
+contracts/cache/
+*.log
+oracle-key.json
+dev-orcid-key.json

@@ -1,0 +1,46 @@
+# Two deployment roles:
+#
+#   docker compose --profile sequencer up -d   # the institution running the voting server
+#   docker compose --profile replica up -d     # every other participating institution
+#
+# Both run their own IPFS (Kubo) node. Kubo's RPC port 5001 is bound to
+# localhost only; never expose it publicly.
+services:
+  ipfs:
+    image: ipfs/kubo:release
+    restart: unless-stopped
+    profiles: [sequencer, replica]
+    volumes: [ipfs:/data/ipfs]
+    ports:
+      - "4001:4001"            # swarm (public, lets other nodes fetch our pins)
+      - "127.0.0.1:5001:5001"  # RPC (private)
+      - "127.0.0.1:8080:8080"  # gateway (put a reverse proxy in front if public)
+
+  server:
+    build: .
+    restart: unless-stopped
+    profiles: [sequencer]
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      KUBO_URLS: http://ipfs:5001${EXTRA_KUBO_URLS:-}
+    volumes: [./data:/data]
+    ports: ["8787:8787"]
+    depends_on: [ipfs]
+
+  # Independent verifier + pinner: re-verifies the ledger every 10 minutes and
+  # pins every batch into this institution's IPFS node.
+  verifier:
+    build: .
+    restart: unless-stopped
+    profiles: [sequencer, replica]
+    command: >
+      node verifier/src/cli.ts --watch 600 --pin --kubo http://ipfs:5001
+      --rpc ${CHAIN_RPC_URL:-https://mainnet.base.org}
+      --contract ${ANCHOR_CONTRACT}
+      --genesis ${GENESIS_URL:-/app/genesis.json}
+    volumes: ["./genesis.json:/app/genesis.json:ro"]
+    depends_on: [ipfs]
+
+volumes:
+  ipfs:

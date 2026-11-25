@@ -1,0 +1,17 @@
+{
+  "name": "@bole/verifier",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Independent verifier and IPFS pinner for the Bole Index. Rebuilds every score from Base + IPFS without trusting any Bole server.",
+  "bin": {
+    "bole-verify": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "node src/cli.ts"
+  },
+  "dependencies": {
+    "@bole/core": "0.1.0",
+    "viem": "^2.30.0"
+  }
+}
