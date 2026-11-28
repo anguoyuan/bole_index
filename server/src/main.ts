@@ -47,7 +47,7 @@ router.on('GET', '/auth/orcid/start', (_req, res, _m, url) => {
   const state = randomBytes(16).toString('hex');
   pending.set(state, { pub, at: Date.now() });
   if (pending.size > 10_000) pending.delete(pending.keys().next().value!);
-  if (config.devMode) return redirect(res, `/dev/orcid?state=${state}`);
+  if (config.devMode) return redirect(res, `/dev/orcid?state=${state}&lang=${url.searchParams.get('lang') === 'zh' ? 'zh' : 'en'}`);
   const q = new URLSearchParams({
     client_id: genesis.orcid.clientId,
     response_type: 'code',
@@ -85,14 +85,15 @@ router.on('GET', '/auth/orcid/callback', async (_req, res, _m, url) => {
 if (config.devMode && devIssuer) {
   router.on('GET', '/dev/orcid', (_req, res, _m, url) => {
     const state = (url.searchParams.get('state') ?? '').replace(/[^0-9a-f]/g, '');
+    const zh = url.searchParams.get('lang') === 'zh';
     html(res, `<!doctype html><meta charset="utf-8"><title>Dev ORCID</title>
-<body style="font:16px system-ui;max-width:32em;margin:4em auto">
-<h2>本地模拟 ORCID 登录（仅开发模式）</h2>
-<p>生产环境中这一步由 orcid.org 完成，令牌由 ORCID 的私钥签名。</p>
+<body style="font:16px system-ui;max-width:34em;margin:4em auto;line-height:1.6">
+<h2>${zh ? '本地模拟 ORCID 登录（仅开发模式）' : 'Simulated ORCID sign-in (dev mode only)'}</h2>
+<p>${zh ? '生产环境中这一步由 orcid.org 完成，令牌由 ORCID 的私钥签名。' : 'In production this step happens on orcid.org, and the token is signed with ORCID’s private key.'}</p>
 <form method="post" action="/dev/orcid"><input type="hidden" name="state" value="${state}">
 <label>ORCID iD <input name="orcid" value="0000-0002-1825-0097" size="22"></label>
-<button>登录</button></form>
-<p style="color:#666">可用的测试 iD：0000-0002-1825-0097、0000-0002-1694-233X、0000-0001-5109-3700</p></body>`);
+<button>${zh ? '登录' : 'Sign in'}</button></form>
+<p style="color:#666">${zh ? '可用的测试 iD' : 'Test iDs you can use'}: 0000-0002-1825-0097, 0000-0002-1694-233X, 0000-0001-5109-3700</p></body>`);
   });
   router.on('POST', '/dev/orcid', async (req, res) => {
     try {
