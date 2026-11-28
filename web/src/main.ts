@@ -94,7 +94,7 @@ function renderChrome() {
     route();
   });
   document.getElementById('footer')!.innerHTML = info
-    ? `${t('genesis')} <span class="mono">${esc(info.genesisHash.slice(0, 12))}…</span> · ${t('footer')}`
+    ? t('footer')
     : t('footer');
 }
 
@@ -156,7 +156,7 @@ async function renderVoteBox(el: HTMLElement) {
   }
   const dis = me.votesLeft ? '' : 'disabled';
   el.innerHTML = `<div class="card">
-    <div class="row" style="justify-content:space-between"><b>${t('castTitle')}</b><span class="pill">${t('votesLeft', { month: me.month, left: me.votesLeft, total: info.genesis.votesPerMonth })}</span></div>
+    <div class="row" style="justify-content:space-between"><b>${t('castTitle')}</b><span class="pill">${t('votesLeft', { left: me.votesLeft, total: info.genesis.votesPerMonth })}</span></div>
     <p class="muted">${t('arxivHint')}</p>
     <div class="row"><input type="text" id="arxiv" placeholder="${t('arxivPlaceholder')}" ${dis}><button id="look" ${dis}>${t('lookup')}</button></div>
     <div id="preview"></div></div>`;
@@ -203,10 +203,10 @@ async function viewScholar(orcid: string, mine = false) {
   $app.innerHTML = `
     <h1>${mine ? t('myIndex') : t('scholar')} <a class="mono" style="font-size:1rem" href="https://orcid.org/${esc(orcid)}" target="_blank" rel="noopener">${esc(orcid)}</a></h1>
     <div class="big">${fmt(me.score.index, 3)}</div>
-    <p class="muted">${t('indexFormula', { n: me.score.holdings.length, month: me.month, used: me.votesUsed })}</p>
+    <p class="muted">${t('indexSummary', { n: me.score.holdings.length, month: me.month, used: me.votesUsed })}</p>
     ${mine ? '<div id="vote-box"></div>' : ''}
-    <h2>${t('shares')}</h2>${holdingsTable(me.score.holdings)}
-    ${mine ? `<h2>${t('keyTitle')}</h2><p class="muted">${t('yourPub')} <span class="mono">${esc(me.binding?.pub ?? '—')}</span>. <a href="#/key">${t('backupKey')}</a> · <a href="#" id="logout">${t('logout')}</a></p>` : ''}`;
+    <h2>${mine ? t('shares') : t('scholarShares')}</h2>${holdingsTable(me.score.holdings)}
+    ${mine ? `<h2>${t('keyTitle')}</h2><p class="muted">${t('yourPub')} <span class="mono">${esc(me.binding?.pub ?? '—')}</span><br><a href="#/key">${t('backupKey')}</a> · <a href="#" id="logout">${t('logout')}</a></p>` : ''}`;
   if (mine) {
     renderVoteBox(document.getElementById('vote-box')!);
     document.getElementById('logout')!.addEventListener('click', (e) => {
@@ -224,8 +224,8 @@ async function viewPaper(id: string) {
   );
   $app.innerHTML = `<h1>${esc(p.title)}</h1>
     <p><a href="https://arxiv.org/abs/${esc(p.arxiv)}" target="_blank" rel="noopener">arXiv:${esc(p.arxiv)}</a></p>
-    <div class="stats"><div class="stat"><b>${p.recognition}</b><span>${t('recognition')}</span></div><div class="stat"><b>${p.citations}</b><span>${t('citationsFrom', { source: esc(p.source ?? '') })}</span></div><div class="stat"><b>${p.votes}</b><span>${t('statVotes')}</span></div></div>
-    ${p.known ? '' : `<p class="muted">${t('noVotesOnPaper')}</p>`}
+    <div class="stats"><div class="stat"><b>${p.recognition}</b><span>${t('recognition')}</span></div><div class="stat"><b>${p.citations}</b><span>${t('citations')}</span></div><div class="stat"><b>${p.votes}</b><span>${t('statVotes')}</span></div></div>
+    ${p.source ? `<p class="muted">${t('citationsFrom', { source: esc(p.source) })}</p>` : ''}${p.known ? '' : `<p class="muted">${t('noVotesOnPaper')}</p>`}
     <div id="vote-box"></div>`;
   renderVoteBox(document.getElementById('vote-box')!);
 }
@@ -252,7 +252,7 @@ async function viewLedger() {
     <p class="lead">${t('ledgerLead')}</p>
     <div class="card"><div>${t('genesisHash')} <span class="mono">${esc(info.genesisHash)}</span></div>
     <div>${c ? `${t('anchorContract')} ${explorer ? `<a class="mono" target="_blank" rel="noopener" href="${esc(explorer)}/address/${esc(c.contract)}">${esc(c.contract)}</a>` : `<span class="mono">${esc(c.contract)}</span>`} (chain ${c.chainId})` : `<span class="bad">${t('noChain')}</span>`}</div>
-    <div>${t('recordedThrough', { n: stats.entries, what: c ? t('anchored') : t('packed'), seq: stats.anchoredThroughSeq })}</div></div>
+    <div>${t(stats.anchoredThroughSeq < 0 ? 'noneAnchored' : 'recordedThrough', { n: stats.entries, what: c ? t('anchored') : t('packed'), seq: stats.anchoredThroughSeq })}</div></div>
     <h2>${t('batches')}</h2>
     ${batches.length ? `<table><thead><tr><th>#</th><th>${t('colRecords')}</th><th>${t('colTime')}</th><th>${t('colIpfsTx')}</th></tr></thead><tbody>
       ${[...batches].reverse().map((b) => `<tr><td>${b.index}</td><td class="num">${b.fromSeq}–${b.toSeq}</td><td>${dateTime(b.anchoredAt)}</td>

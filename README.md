@@ -67,24 +67,24 @@ $$
 
 We use blockchain to guarantee the authenticity of the Bole metric's records. Voting records are stored via IPFS on the servers of multiple universities and institutions and are periodically written to the Base blockchain. All of our code is open source on GitHub. **No administrator can modify the records.**
 
-How each part works:
+How each part is protected:
 
-| Part | How it works | Can the operator fake it? |
+| Part | How it works | Could the site operator cheat? |
 |---|---|---|
-| **Identity** | Scholars sign in with ORCID. A signing key is generated in the browser, and its hash is sent as the OpenID `nonce`, so it ends up inside the ORCID-signed `id_token`. Anyone can check with ORCID's public keys which ORCID iD owns which key. | No: it has no ORCID private key |
-| **Papers** | Identified by arXiv ID (version stripped, existence checked on arXiv). Citation counts come from OpenAlex and Semantic Scholar; every snapshot is signed, timestamped and public. | Snapshots are open to public audit |
-| **Votes** | Each vote is signed with the voter's own private key. | No: it holds no voter keys |
-| **Storage** | Records are batched into IPFS and pinned by nodes at multiple universities and institutions. | One node going offline or deleting data changes nothing |
-| **Anchoring** | Each batch's Merkle root is written to Base. The [anchor contract](contracts/contracts/BoleAnchor.sol) has no owner, no upgrade path and no function that alters or deletes a record. | Anchored records cannot be changed |
-| **Recomputation** | All code is open source. Anyone can run `bole-verify` to rebuild every score from Base and IPFS alone. | Anyone can check the results |
+| **Identity** | Scholars sign in with ORCID. During sign-in, ORCID issues a signed statement that the signing key in the scholar's browser belongs to their ORCID iD. Anyone can check this statement with ORCID's public keys. | No. Only ORCID can issue these statements. |
+| **Votes** | Each vote is signed with the voter's own private key, which never leaves the voter's browser. | No. The operator has no voter's private key, so it cannot forge votes. |
+| **Papers** | Papers are identified by arXiv ID; the site checks that the paper exists on arXiv. Citation counts come from OpenAlex and Semantic Scholar. Each lookup is signed, timestamped and published. | It could publish a wrong citation count, but anyone can compare the published count with the databases and expose it. |
+| **Storage** | Records are saved to IPFS in batches. Multiple universities and institutions each keep a full copy. | No. Deleting the operator's copy does not delete the others. |
+| **Blockchain** | Each batch's fingerprint (Merkle root) is written to Base. The [contract](contracts/contracts/BoleAnchor.sol) has no administrator, cannot be upgraded, and has no function that changes or deletes records. | No. Once written, a record cannot be changed. |
+| **Results** | All code is open source. Anyone can run `bole-verify` to recompute every Bole Index from Base and IPFS. | No. A wrong published score would not match the recomputed one. |
 
 ```mermaid
 flowchart LR
-  B["Browser<br/>private key stays here"] -- "ORCID sign-in<br/>nonce = H(public key)" --> S["Sequencer<br/>rule checks"]
+  B["Scholar's browser<br/>holds the private key"] -- "ORCID sign-in<br/>registers the key" --> S["Bole server<br/>checks the rules"]
   B -- "signed vote" --> S
-  O["OpenAlex / Semantic Scholar"] -- "signed citation snapshot" --> S
-  S -- "batches" --> I["IPFS<br/>pinned by universities"]
-  S -- "Merkle root + CID" --> C["Base<br/>BoleAnchor contract"]
+  O["OpenAlex / Semantic Scholar"] -- "citation counts" --> S
+  S -- "batches of records" --> I["IPFS<br/>copies at universities"]
+  S -- "batch fingerprints" --> C["Base blockchain<br/>BoleAnchor contract"]
   C --> V["bole-verify<br/>anyone can recompute every score"]
   I --> V
 ```
@@ -95,7 +95,7 @@ Swift horses will only become more common. We want the Boles to be seen and rewa
 
 ## Quick start
 
-Requires Node.js ≥ 22.18. The code runs TypeScript directly; there is no build step.
+Requires Node.js 22.18 or later. Node runs the TypeScript source directly; only the web front end needs a build step (`npm run build:web`).
 
 ```bash
 git clone https://github.com/anguoyuan/bole_index.git
@@ -103,19 +103,19 @@ cd bole_index
 npm install
 
 npm test          # protocol unit tests + contract tests
-npm run e2e       # end to end: local chain → deploy → vote → anchor → independent verification → tamper detection
+npm run e2e       # full run on a local blockchain: deploy, vote, write to chain, verify, detect tampering
 
-# Dev mode: simulated ORCID sign-in, no blockchain or IPFS needed
+# Development mode: simulated ORCID sign-in; no blockchain or IPFS needed
 npm run build:web
 DEV_MODE=1 node server/src/main.ts          # Windows: $env:DEV_MODE=1; node server/src/main.ts
 # open http://localhost:8787
 ```
 
-In dev mode, `curl -X POST localhost:8787/dev/anchor` packs a batch on demand.
+In development mode, `curl -X POST localhost:8787/dev/anchor` saves all pending records as a batch immediately, instead of waiting for the hourly batch.
 
 ## Verify independently
 
-Anyone can rebuild the whole ledger without trusting the Bole server:
+Anyone can recompute every Bole Index from the blockchain and IPFS, without relying on the Bole server:
 
 ```bash
 node verifier/src/cli.ts --rpc https://mainnet.base.org --contract 0x<BoleAnchor address> --genesis genesis.json
@@ -126,19 +126,19 @@ Optional flags:
 | Flag | What it does |
 |---|---|
 | `--orcid 0000-0002-1825-0097` | Show one scholar's votes in detail |
-| `--compare https://<bole-site>` | Compare entry by entry with the leaderboard the server publishes |
+| `--compare https://<bole-site>` | Check that the leaderboard published by the site matches the recomputed one |
 | `--kubo http://127.0.0.1:5001 --pin` | Pin every batch to a local IPFS node |
 | `--watch 600` | Re-verify every 600 seconds |
-| `--json state.json` | Export the full computed state |
+| `--json state.json` | Save all recomputed scores to a file |
 
 ## Repository layout
 
 ```
 packages/core/   Protocol core: canonical JSON, Ed25519, ORCID id_token verification, Merkle trees, rule engine
                  (the server, the browser and the verifier run the same code)
-contracts/       BoleAnchor.sol: append-only anchor contract on Base (Hardhat)
-server/          Sequencer: ORCID sign-in, vote intake, citation oracle, IPFS batches, anchoring
-verifier/        bole-verify: independent verifier and IPFS pinner
+contracts/       BoleAnchor.sol: the Base contract that stores batch fingerprints; records can only be added
+server/          Bole server: ORCID sign-in, vote checks, citation lookups, IPFS batches, blockchain writes
+verifier/        bole-verify: recomputes all scores independently and keeps an IPFS copy
 web/             Web front end (plain TypeScript, bundled with esbuild)
 scripts/e2e.ts   End-to-end test
 docs/            Protocol spec (PROTOCOL.md) and deployment guide (DEPLOY.md)
@@ -146,9 +146,9 @@ docs/            Protocol spec (PROTOCOL.md) and deployment guide (DEPLOY.md)
 
 ## Get involved
 
-- **Universities and research institutions**: run an IPFS node and a verifier to keep a full copy of the ledger, and become a publisher in the contract. One command, `docker compose --profile replica up -d`, starts both. See the [deployment guide](docs/DEPLOY.md).
+- **Universities and research institutions**: keep a full copy of the records and check every score by running an IPFS node and `bole-verify`. One command starts both: `docker compose --profile replica up -d`. Participating institutions can also be authorized to write batches to the contract. See the [deployment guide](docs/DEPLOY.md).
 - **Developers**: issues and pull requests are welcome. The rule engine in [`packages/core/src/ledger.ts`](packages/core/src/ledger.ts) is the definition of the Bole Index.
-- **Known limitations**: citation counts depend on external sources; the sequencer can refuse a vote but cannot forge one; Sybil accounts and voting rings are a risk. All are discussed openly in [PROTOCOL.md §7](docs/PROTOCOL.md#7-已知局限与对策).
+- **Known limitations**: citation counts depend on outside databases; the server can refuse a vote, although it cannot forge one; fake accounts and groups that vote for each other remain a risk. [PROTOCOL.md §7](docs/PROTOCOL.md#7-已知局限与对策) discusses each one.
 
 ---
 
@@ -209,24 +209,24 @@ $$
 
 我们通过区块链的方式保证伯乐指标的记录真实性。伯乐指标的投票记录通过 IPFS 储存在多所高校和机构的服务器中，并定期写入 Base 区块链。我们把所有的代码在 GitHub 开源。**没有管理人员能够修改记录。**
 
-具体来说：
+各环节如何防止作假：
 
-| 环节 | 做法 | 运营方能否作假 |
+| 环节 | 做法 | 网站运营方能否作假 |
 |---|---|---|
-| **学者身份** | 用 ORCID 登录。浏览器本地生成签名密钥，把公钥的哈希作为 OpenID `nonce` 发出，它就会出现在 ORCID 签发的 `id_token` 里。任何人都能用 ORCID 的公钥验证哪把密钥属于哪个 ORCID iD。 | 不能，没有 ORCID 的私钥 |
-| **论文** | 以 arXiv 编号认证（去掉版本号，并到 arXiv 核实论文存在）。引用数取自 OpenAlex 和 Semantic Scholar，每次快照都签名、记时间并公开。 | 引用快照可以被公开核查 |
-| **投票** | 每张票由投票者本人的私钥签名。 | 不能，没有投票者的私钥 |
-| **存储** | 记录按批打包存入 IPFS，由多所高校和机构的节点各自保存。 | 单个节点下线或删除数据都不影响 |
-| **上链** | 每批的 Merkle 根写入 Base。[锚定合约](contracts/contracts/BoleAnchor.sol)没有管理员、不能升级，也没有修改或删除记录的函数。 | 已上链的记录改不了 |
-| **可重算** | 全部代码开源。任何人运行 `bole-verify`，只凭 Base 链和 IPFS 就能重算每个人的伯乐指数。 | 结果可以被任何人复核 |
+| **学者身份** | 学者用 ORCID 登录。登录时，ORCID 签发一份凭证，写明学者浏览器里的签名密钥属于这个 ORCID 账号。任何人都能用 ORCID 的公钥核验这份凭证。 | 不能。只有 ORCID 能签发这种凭证。 |
+| **投票** | 每张票都用投票者本人的私钥签名。私钥只保存在投票者的浏览器里。 | 不能。运营方没有任何人的私钥，无法伪造投票。 |
+| **论文** | 论文以 arXiv 编号识别，网站会到 arXiv 核实论文存在。引用数取自 OpenAlex 和 Semantic Scholar，每次取数都签名、记录时间并公开。 | 运营方可能公布错误的引用数，但任何人都能对照数据库发现。 |
+| **存储** | 记录按批保存到 IPFS，多所高校和机构各自保存一份完整副本。 | 不能。删掉运营方的副本，其他副本仍在。 |
+| **区块链** | 每批记录的指纹（Merkle 根）写入 Base。[合约](contracts/contracts/BoleAnchor.sol)没有管理员，不能升级，也没有修改或删除记录的功能。 | 不能。记录一旦写入就无法修改。 |
+| **结果** | 全部代码开源。任何人都能运行 `bole-verify`，从 Base 和 IPFS 重新算出每个人的伯乐指数。 | 不能。公布的分数如果有误，会与重算结果不一致。 |
 
 ```mermaid
 flowchart LR
-  B["浏览器<br/>私钥只在这里"] -- "ORCID 登录<br/>nonce = H(公钥)" --> S["排序服务器<br/>规则检查"]
-  B -- "签名投票" --> S
-  O["OpenAlex / Semantic Scholar"] -- "签名引用快照" --> S
-  S -- "按批打包" --> I["IPFS<br/>多所高校与机构 pin"]
-  S -- "Merkle 根 + CID" --> C["Base<br/>BoleAnchor 合约"]
+  B["学者的浏览器<br/>保存私钥"] -- "ORCID 登录<br/>登记密钥" --> S["伯乐服务器<br/>检查规则"]
+  B -- "签名的投票" --> S
+  O["OpenAlex / Semantic Scholar"] -- "引用数" --> S
+  S -- "按批保存记录" --> I["IPFS<br/>多所高校保存副本"]
+  S -- "每批的指纹" --> C["Base 区块链<br/>BoleAnchor 合约"]
   C --> V["bole-verify<br/>任何人都能重算全部分数"]
   I --> V
 ```
@@ -235,7 +235,7 @@ flowchart LR
 
 ### 快速开始
 
-需要 Node.js ≥ 22.18。项目直接运行 TypeScript，没有编译步骤。
+需要 Node.js 22.18 或更高版本。Node 直接运行 TypeScript 源码，只有网页前端需要构建（`npm run build:web`）。
 
 ```bash
 git clone https://github.com/anguoyuan/bole_index.git
@@ -243,7 +243,7 @@ cd bole_index
 npm install
 
 npm test          # 协议单元测试 + 合约测试
-npm run e2e       # 端到端：本地链 → 部署 → 投票 → 上链 → 独立验证 → 篡改检测
+npm run e2e       # 在本地区块链上完整跑一遍：部署、投票、写入区块链、验证、检测篡改
 
 # 开发模式：模拟 ORCID 登录，不需要区块链和 IPFS
 npm run build:web
@@ -251,11 +251,11 @@ DEV_MODE=1 node server/src/main.ts          # Windows: $env:DEV_MODE=1; node ser
 # 打开 http://localhost:8787
 ```
 
-开发模式下，可以用 `curl -X POST localhost:8787/dev/anchor` 手动打包一个批次。
+开发模式下，运行 `curl -X POST localhost:8787/dev/anchor` 会立即把待处理的记录保存为一批，不必等每小时一次的自动打包。
 
 ### 独立验证
 
-任何人都可以不依赖本站，自己重算整个账本：
+任何人都能不依赖伯乐服务器，从区块链和 IPFS 重新算出每个人的伯乐指数：
 
 ```bash
 node verifier/src/cli.ts --rpc https://mainnet.base.org --contract 0x<BoleAnchor 地址> --genesis genesis.json
@@ -266,19 +266,19 @@ node verifier/src/cli.ts --rpc https://mainnet.base.org --contract 0x<BoleAnchor
 | 参数 | 作用 |
 |---|---|
 | `--orcid 0000-0002-1825-0097` | 查看某位学者每一票的明细 |
-| `--compare https://<伯乐指数站点>` | 与服务器公布的排行榜逐项比对 |
+| `--compare https://<伯乐指数站点>` | 检查网站公布的排行榜是否与重算结果一致 |
 | `--kubo http://127.0.0.1:5001 --pin` | 把所有批次 pin 到本机 IPFS 节点 |
 | `--watch 600` | 每 600 秒重新验证一次 |
-| `--json state.json` | 导出完整的计算结果 |
+| `--json state.json` | 把重算出的全部分数保存到文件 |
 
 ### 项目结构
 
 ```
 packages/core/   协议核心：规范化 JSON、Ed25519、ORCID id_token 验证、Merkle 树、规则引擎
                  （服务器、浏览器、验证器运行同一份代码）
-contracts/       BoleAnchor.sol：Base 上只能追加的锚定合约（Hardhat）
-server/          排序服务器：ORCID 登录、收票、引用 oracle、打包上传 IPFS、上链
-verifier/        bole-verify：独立验证器 + IPFS pin 工具
+contracts/       BoleAnchor.sol：Base 上保存批次指纹的合约，记录只能添加
+server/          伯乐服务器：ORCID 登录、检查投票、查询引用数、保存批次到 IPFS、写入区块链
+verifier/        bole-verify：独立重算全部分数，并在 IPFS 上保存一份副本
 web/             网页前端（原生 TypeScript，esbuild 打包）
 scripts/e2e.ts   端到端测试
 docs/            协议规范 PROTOCOL.md、部署指南 DEPLOY.md
@@ -286,9 +286,9 @@ docs/            协议规范 PROTOCOL.md、部署指南 DEPLOY.md
 
 ### 加入我们
 
-- **高校和研究机构**：运行一个 IPFS 节点和一个验证器，保存一份完整账本，并成为合约 publisher。一条命令 `docker compose --profile replica up -d` 就能同时启动，详见[部署指南](docs/DEPLOY.md)。
+- **高校和研究机构**：运行一个 IPFS 节点和 `bole-verify`，保存一份完整记录并复核每个人的分数。一条命令即可同时启动：`docker compose --profile replica up -d`。参与机构还可以获得向合约写入批次的权限。详见[部署指南](docs/DEPLOY.md)。
 - **开发者**：欢迎提 Issue 和 PR。规则引擎在 [`packages/core/src/ledger.ts`](packages/core/src/ledger.ts)，它就是伯乐指数的定义。
-- **已知局限**：引用数依赖外部数据源；排序服务器可以拒收但伪造不了票；存在女巫账号和互投小团体的风险。这些都在 [PROTOCOL.md §7](docs/PROTOCOL.md#7-已知局限与对策) 中公开讨论。
+- **已知局限**：引用数依赖外部数据库；服务器可以拒收投票，但无法伪造投票；虚假账号和互相投票的小团体仍是风险。[PROTOCOL.md §7](docs/PROTOCOL.md#7-已知局限与对策) 逐条讨论了这些问题。
 
 ---
 
