@@ -16,7 +16,7 @@ In the age of AI, research needs a metric that rewards discovery.
 
 ## Swift horses are common; a Bole is rare: research needs a metric that rewards discovery
 
-Swift horses are common; a Bole, the legendary judge of horses who can spot them, is rare. The hard part of research today is shifting from **doing the work** to **discovering good work**.
+Swift horses are common; a Bole is rare. (Bole was the legendary horse judge of ancient China, who could spot a great horse before anyone else.) The hard part of research today is shifting from **doing the work** to **discovering good work**.
 
 ### The bottleneck has moved
 
