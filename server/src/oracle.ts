@@ -16,7 +16,7 @@ export interface PaperInfo {
   complete: boolean;
 }
 
-const UA = { 'User-Agent': 'bole-index/0.1 (+https://github.com/arxivcomment/bole_index)' };
+const UA = { 'User-Agent': 'bole-index/0.1 (+https://github.com/anguoyuan/bole_index)' };
 
 async function getJson(url: string, headers: Record<string, string> = {}): Promise<unknown | null> {
   const res = await fetch(url, { headers: { ...UA, ...headers }, signal: AbortSignal.timeout(15_000) });

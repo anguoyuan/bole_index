@@ -55,7 +55,7 @@ docker compose --profile sequencer up -d
 ## 5. 副本机构
 
 ```bash
-git clone https://github.com/arxivcomment/bole_index.git && cd bole_index
+git clone https://github.com/anguoyuan/bole_index.git && cd bole_index
 # genesis.json 已在仓库中
 ANCHOR_CONTRACT=0x… CHAIN_RPC_URL=https://mainnet.base.org docker compose --profile replica up -d
 ```

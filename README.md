@@ -5,7 +5,7 @@
 **Swift horses are common; a Bole is rare.**<br>
 In the age of AI, research needs a metric that rewards discovery.
 
-[![ci](https://github.com/arxivcomment/bole_index/actions/workflows/ci.yml/badge.svg)](https://github.com/arxivcomment/bole_index/actions/workflows/ci.yml)
+[![ci](https://github.com/anguoyuan/bole_index/actions/workflows/ci.yml/badge.svg)](https://github.com/anguoyuan/bole_index/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Rules](#the-bole-index) · [Tamper-proof records](#records-no-one-can-rewrite) · [Quick start](#quick-start) · [Verify](#verify-independently) · [Protocol](docs/PROTOCOL.md) · [Deploy](docs/DEPLOY.md) · [中文](#中文)
@@ -98,7 +98,7 @@ Swift horses will only become more common. We want the Boles to be seen and rewa
 Requires Node.js ≥ 22.18. The code runs TypeScript directly; there is no build step.
 
 ```bash
-git clone https://github.com/arxivcomment/bole_index.git
+git clone https://github.com/anguoyuan/bole_index.git
 cd bole_index
 npm install
 
