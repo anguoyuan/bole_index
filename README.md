@@ -154,6 +154,8 @@ docs/            Protocol spec (PROTOCOL.md) and deployment guide (DEPLOY.md)
 
 ## 中文
 
+[规则](#伯乐指数) · [记录不可篡改](#记录不可篡改) · [快速开始](#快速开始) · [独立验证](#独立验证) · [协议](docs/PROTOCOL.md) · [部署](docs/DEPLOY.md) · [English](#swift-horses-are-common-a-bole-is-rare-research-needs-a-metric-that-rewards-discovery)
+
 ### 千里马常有，而伯乐不常有：AI 时代，科研需要一个奖励“发现”的指标
 
 千里马常有，而伯乐不常有。当下科研的难点正在从**完成工作**转向**发现好工作**。
@@ -193,17 +195,100 @@ AI 时代里，写论文变得越来越容易，而发现好论文变得困难�
 
 换句话说，伯乐指数记录的是：你投过票的每一篇论文，在你投票之后，社区承认度涨到了原来的多少倍。越早认出日后重要的工作，得分越高。给已经成名的论文锦上添花，几乎不得分：在承认度 8000 时才投票，即使它再翻一倍，也只得 2。
 
+$$
+\text{伯乐指数} \;=\; \sum_{\text{你投过的每一票}} \frac{\text{论文现在的承认度}}{\text{投票时的承认度}}
+$$
+
+| 投票时承认度 | 获得伯乐股 | 一年后承认度 | 这一票的价值 |
+|---:|---:|---:|---:|
+| 8 | 1/8 | 8,000 | **1,000** |
+| 100 | 1/100 | 8,000 | 80 |
+| 8,000 | 1/8,000 | 16,000 | 2 |
+
 ### 记录不可篡改
 
 我们通过区块链的方式保证伯乐指标的记录真实性。伯乐指标的投票记录通过 IPFS 储存在多所高校和机构的服务器中，并定期写入 Base 区块链。我们把所有的代码在 GitHub 开源。**没有管理人员能够修改记录。**
 
-- **学者身份**：用 ORCID 登录。浏览器本地生成的签名公钥通过 OpenID `nonce` 写进 ORCID 签发的 `id_token`，任何人都能验证哪把密钥属于哪个 ORCID iD。
-- **论文**：以 arXiv 编号认证。引用数取自 OpenAlex 和 Semantic Scholar，每次快照都签名、记时间并公开。
-- **投票**：每张票由投票者本人的私钥签名。服务器没有投票者的私钥，伪造不了票。
-- **上链**：记录按批存入 IPFS，由参与机构各自 pin；每批的 Merkle 根写入 Base 上的[只追加合约](contracts/contracts/BoleAnchor.sol)。合约没有管理员，不能升级，也没有修改记录的函数。
-- **可重算**：`bole-verify` 只凭 Base 链和 IPFS 就能重算每个人的伯乐指数。完整协议和已知局限见 [docs/PROTOCOL.md](docs/PROTOCOL.md)。
+具体来说：
+
+| 环节 | 做法 | 运营方能否作假 |
+|---|---|---|
+| **学者身份** | 用 ORCID 登录。浏览器本地生成签名密钥，把公钥的哈希作为 OpenID `nonce` 发出，它就会出现在 ORCID 签发的 `id_token` 里。任何人都能用 ORCID 的公钥验证哪把密钥属于哪个 ORCID iD。 | 不能，没有 ORCID 的私钥 |
+| **论文** | 以 arXiv 编号认证（去掉版本号，并到 arXiv 核实论文存在）。引用数取自 OpenAlex 和 Semantic Scholar，每次快照都签名、记时间并公开。 | 引用快照可以被公开核查 |
+| **投票** | 每张票由投票者本人的私钥签名。 | 不能，没有投票者的私钥 |
+| **存储** | 记录按批打包存入 IPFS，由多所高校和机构的节点各自保存。 | 单个节点下线或删除数据都不影响 |
+| **上链** | 每批的 Merkle 根写入 Base。[锚定合约](contracts/contracts/BoleAnchor.sol)没有管理员、不能升级，也没有修改或删除记录的函数。 | 已上链的记录改不了 |
+| **可重算** | 全部代码开源。任何人运行 `bole-verify`，只凭 Base 链和 IPFS 就能重算每个人的伯乐指数。 | 结果可以被任何人复核 |
+
+```mermaid
+flowchart LR
+  B["浏览器<br/>私钥只在这里"] -- "ORCID 登录<br/>nonce = H(公钥)" --> S["排序服务器<br/>规则检查"]
+  B -- "签名投票" --> S
+  O["OpenAlex / Semantic Scholar"] -- "签名引用快照" --> S
+  S -- "按批打包" --> I["IPFS<br/>多所高校与机构 pin"]
+  S -- "Merkle 根 + CID" --> C["Base<br/>BoleAnchor 合约"]
+  C --> V["bole-verify<br/>任何人都能重算全部分数"]
+  I --> V
+```
 
 千里马会越来越多。我们希望，伯乐也能被看见、被奖励。
+
+### 快速开始
+
+需要 Node.js ≥ 22.18。项目直接运行 TypeScript，没有编译步骤。
+
+```bash
+git clone https://github.com/anguoyuan/bole_index.git
+cd bole_index
+npm install
+
+npm test          # 协议单元测试 + 合约测试
+npm run e2e       # 端到端：本地链 → 部署 → 投票 → 上链 → 独立验证 → 篡改检测
+
+# 开发模式：模拟 ORCID 登录，不需要区块链和 IPFS
+npm run build:web
+DEV_MODE=1 node server/src/main.ts          # Windows: $env:DEV_MODE=1; node server/src/main.ts
+# 打开 http://localhost:8787
+```
+
+开发模式下，可以用 `curl -X POST localhost:8787/dev/anchor` 手动打包一个批次。
+
+### 独立验证
+
+任何人都可以不依赖本站，自己重算整个账本：
+
+```bash
+node verifier/src/cli.ts --rpc https://mainnet.base.org --contract 0x<BoleAnchor 地址> --genesis genesis.json
+```
+
+可选参数：
+
+| 参数 | 作用 |
+|---|---|
+| `--orcid 0000-0002-1825-0097` | 查看某位学者每一票的明细 |
+| `--compare https://<伯乐指数站点>` | 与服务器公布的排行榜逐项比对 |
+| `--kubo http://127.0.0.1:5001 --pin` | 把所有批次 pin 到本机 IPFS 节点 |
+| `--watch 600` | 每 600 秒重新验证一次 |
+| `--json state.json` | 导出完整的计算结果 |
+
+### 项目结构
+
+```
+packages/core/   协议核心：规范化 JSON、Ed25519、ORCID id_token 验证、Merkle 树、规则引擎
+                 （服务器、浏览器、验证器运行同一份代码）
+contracts/       BoleAnchor.sol：Base 上只能追加的锚定合约（Hardhat）
+server/          排序服务器：ORCID 登录、收票、引用 oracle、打包上传 IPFS、上链
+verifier/        bole-verify：独立验证器 + IPFS pin 工具
+web/             网页前端（原生 TypeScript，esbuild 打包）
+scripts/e2e.ts   端到端测试
+docs/            协议规范 PROTOCOL.md、部署指南 DEPLOY.md
+```
+
+### 加入我们
+
+- **高校和研究机构**：运行一个 IPFS 节点和一个验证器，保存一份完整账本，并成为合约 publisher。一条命令 `docker compose --profile replica up -d` 就能同时启动，详见[部署指南](docs/DEPLOY.md)。
+- **开发者**：欢迎提 Issue 和 PR。规则引擎在 [`packages/core/src/ledger.ts`](packages/core/src/ledger.ts)，它就是伯乐指数的定义。
+- **已知局限**：引用数依赖外部数据源；排序服务器可以拒收但伪造不了票；存在女巫账号和互投小团体的风险。这些都在 [PROTOCOL.md §7](docs/PROTOCOL.md#7-已知局限与对策) 中公开讨论。
 
 ---
 
