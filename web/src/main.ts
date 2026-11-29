@@ -63,6 +63,7 @@ function login() {
 interface GenesisInfo {
   genesisHash: string;
   devMode: boolean;
+  unanchored?: boolean;
   genesis: { votesPerMonth: number; name: string };
   chain: { chainId: number; contract: string; explorer: string } | null;
   ipfsGateway: string;
@@ -121,7 +122,7 @@ async function viewHome() {
   $app.innerHTML = `
   <h1>${t('heroTitle')}</h1>
   <p class="lead">${t('heroLead')}</p>
-  ${info.devMode ? `<div class="notice">${t('devNotice')}</div>` : ''}
+  ${info.devMode ? `<div class="notice">${t('devNotice')}</div>` : info.unanchored ? `<div class="notice">${t('pilotNotice')}</div>` : ''}
   <div class="stats">
     <div class="stat"><b>${stats.scholars}</b><span>${t('statScholars')}</span></div>
     <div class="stat"><b>${stats.votes}</b><span>${t('statVotes')}</span></div>

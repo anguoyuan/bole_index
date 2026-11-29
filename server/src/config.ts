@@ -22,6 +22,9 @@ export const config = {
   /** Dev mode: a local stand-in for ORCID, offline-capable, no chain required. Never in production. */
   devMode: env('DEV_MODE', '0') === '1',
 
+  /** Pilot mode: real ORCID login, but no chain anchoring or Kubo replication yet. Data is not tamper-evident. */
+  unanchored: env('UNANCHORED', '0') === '1',
+
   genesisPath: resolve(env('GENESIS_PATH', `${dataDir}/genesis.json`)!),
   oracleKeyPath: resolve(env('ORACLE_KEY_PATH', `${dataDir}/oracle-key.json`)!),
 

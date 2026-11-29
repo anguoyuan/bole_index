@@ -15,8 +15,8 @@ const store = new Store(config.dataDir);
 const ipfs = config.kuboUrls.length ? new KuboIpfs(config.kuboUrls) : new LocalIpfs();
 const { rpcUrl, contract, publisherKey, chainId } = config.chain;
 const chain = rpcUrl && contract && publisherKey ? new Chain({ rpcUrl, chainId, contract, publisherKey }) : null;
-if (!config.devMode && (!chain || ipfs.kind !== 'kubo')) {
-  throw new Error('production mode requires CHAIN_RPC_URL, ANCHOR_CONTRACT, PUBLISHER_PRIVATE_KEY and KUBO_URLS');
+if (!config.devMode && !config.unanchored && (!chain || ipfs.kind !== 'kubo')) {
+  throw new Error('production mode requires CHAIN_RPC_URL, ANCHOR_CONTRACT, PUBLISHER_PRIVATE_KEY and KUBO_URLS (or UNANCHORED=1 for a pilot)');
 }
 
 const app = new App({ cfg: config, genesis, genesisHash: hash, store, oracle, ipfs, chain });
@@ -124,6 +124,7 @@ router.on('GET', '/api/genesis', (_req, res) =>
     genesis,
     genesisHash: hash,
     devMode: config.devMode,
+    unanchored: !config.devMode && !chain,
     chain: chain ? { chainId, contract, explorer: config.chain.explorer } : null,
     ipfsGateway: config.ipfsGateway,
   }),
@@ -185,7 +186,7 @@ router.on('GET', /^\/ipfs\/([A-Za-z0-9-]+)$/, (_req, res, m) => {
 
 const server = createServer((req, res) => void router.handle(req, res, serveStatic(config.webDir)));
 server.listen(config.port, () => {
-  console.log(`伯乐指数 server on ${config.publicUrl} (${config.devMode ? 'DEV MODE' : 'production'}; ipfs=${ipfs.kind}; chain=${chain ? chainId : 'none'})`);
+  console.log(`伯乐指数 server on ${config.publicUrl} (${config.devMode ? 'DEV MODE' : chain ? 'production' : 'UNANCHORED pilot'}; ipfs=${ipfs.kind}; chain=${chain ? chainId : 'none'})`);
   console.log(`genesis ${hash}`);
 });
 
