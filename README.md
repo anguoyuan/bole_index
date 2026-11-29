@@ -16,7 +16,7 @@ Why research needs a metric for discovery.
 
 ## Swift horses are many, but a Bole is rare: why research needs a metric for discovery
 
-An old Chinese saying has it that swift horses are common, but a Bole, the legendary judge of horses who could tell a champion at a glance, is rare. Research now faces the same shortage. The hard part is shifting from producing work to recognizing good work.
+An old Chinese saying has it that swift horses are common, but a Bole, the legendary judge of horses who could tell a champion at a glance, is rare. Research now faces the same shortage. The hard part is shifting from **producing work** to **recognizing good work**.
 
 ### The bottleneck has moved
 
@@ -36,20 +36,20 @@ Constitutional AI, in truth, amplifies the taste and values people hold today. D
 
 ### Old metrics reward output. A new one should reward discovery
 
-Citation counts and the h-index measure output: one paper acknowledges another by citing it. Recognition, in other words, is paid for in papers. As AI drives the cost of a paper sharply down and work of uneven quality floods in, that currency inflates and the metrics lose their robustness. We have already seen paper and citation counts inflated by all manner of tricks.
+Citation counts and the h-index measure output: one paper acknowledges another by citing it. **Recognition, in other words, is paid for in papers.** As AI drives the cost of a paper sharply down and work of uneven quality floods in, that currency inflates and the metrics lose their robustness. We have already seen paper and citation counts inflated by all manner of tricks.
 
-What holds steady is the time a scholar has for reading. That is firm ground for a new metric: one built on discovery, to complement the citation-based ones.
+What holds steady is **the time a scholar has for reading**. That is firm ground for a new metric: one built on discovery, to complement the citation-based ones.
 
 ### The Bole Index
 
-So we built the Bole Index. It rewards scholars who spend their scarce reading time well and recognize good work before it is famous.
+So we built the Bole Index. It rewards scholars who **spend their scarce reading time well and recognize good work before it is famous.**
 
 The rules are simple:
 
-- Every scholar has two votes a month, to cast for the two papers they most admire of those they read that month.
-- When a vote is cast, the system records the paper's recognition score (its citations plus its Bole votes) and issues the voter Bole shares equal to the reciprocal of that score. A vote cast at a score of 8 earns 1/8 of a share.
-- A share is always worth the paper's current recognition score. If the score reaches 8,000 a year later, that 1/8 share is worth 8,000 × 1/8 = 1,000.
-- A scholar's Bole Index is the combined value of all their shares.
+- Every scholar has **two votes a month**, to cast for the two papers they most admire of those they read that month.
+- When a vote is cast, the system records the paper's **recognition score** (its citations plus its Bole votes) and issues the voter **Bole shares** equal to the reciprocal of that score. A vote cast at a score of 8 earns 1/8 of a share.
+- A share is always worth the paper's **current** recognition score. If the score reaches 8,000 a year later, that 1/8 share is worth 8,000 × 1/8 = 1,000.
+- A scholar's **Bole Index** is the combined value of all their shares.
 
 In other words, the Bole Index records how many times over each paper you backed has grown in recognition since you voted for it. The earlier you spot work that goes on to matter, the more you earn. Backing a paper that is already famous earns next to nothing: vote at a score of 8,000 and, even if the paper doubles from there, your share is worth just 2.
 
@@ -65,7 +65,7 @@ $$
 
 ### A record no one can alter
 
-We use a blockchain to keep the Bole records honest. Votes are stored over IPFS on servers at multiple universities and institutions, and are periodically written to the Base blockchain. All of our code is open source on GitHub. No administrator can alter the record.
+We use a blockchain to keep the Bole records honest. Votes are stored over IPFS on servers at multiple universities and institutions, and are periodically written to the Base blockchain. All of our code is open source on GitHub. **No administrator can alter the record.**
 
 How each part is protected:
 
