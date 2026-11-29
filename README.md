@@ -2,56 +2,56 @@
 
 # Bole Index · 伯乐指数
 
-**Swift horses are common; a Bole is rare.**<br>
-In the age of AI, research needs a metric that rewards discovery.
+**Swift horses are many, but a Bole is rare.**<br>
+Why research needs a metric for discovery.
 
 [![ci](https://github.com/anguoyuan/bole_index/actions/workflows/ci.yml/badge.svg)](https://github.com/anguoyuan/bole_index/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Rules](#the-bole-index) · [Tamper-proof records](#records-no-one-can-rewrite) · [Quick start](#quick-start) · [Verify](#verify-independently) · [Protocol](docs/PROTOCOL.md) · [Deploy](docs/DEPLOY.md) · [中文](#中文)
+[Rules](#the-bole-index) · [Tamper-proof records](#a-record-no-one-can-alter) · [Quick start](#quick-start) · [Verify](#verify-independently) · [Protocol](docs/PROTOCOL.md) · [Deploy](docs/DEPLOY.md) · [中文](#中文)
 
 </div>
 
 ---
 
-## Swift horses are common; a Bole is rare: research needs a metric that rewards discovery
+## Swift horses are many, but a Bole is rare: why research needs a metric for discovery
 
-Swift horses are common; a Bole is rare. (Bole was the legendary horse judge of ancient China, who could spot a great horse before anyone else.) The hard part of research today is shifting from **doing the work** to **discovering good work**.
+An old Chinese saying has it that swift horses are common, but a Bole, the legendary judge of horses who could tell a champion at a glance, is rare. Research now faces the same shortage. The hard part is shifting from producing work to recognizing good work.
 
 ### The bottleneck has moved
 
-Before the AI era, writing a paper was relatively hard and discovering one was relatively easy. Without AI assistance, scholars had to run every experiment by hand and polish the manuscript sentence by sentence. The total number of papers was small, the community could review each one carefully, and high-quality work was comparatively easy to find.
+Before AI, papers were hard to write and easy to find. Every experiment was run by hand, and every sentence was polished by its author. Papers were few, the community could review each one with care, and good work tended to surface.
 
-In the AI era, writing papers is becoming ever easier, while discovering good papers is becoming harder. AI can run experiments and write papers on its own, and submissions to top conferences have surged, yet the number of reviewers and the time they can invest have not changed. Picking out the high-quality papers is becoming more and more difficult.
+Now writing gets easier by the month, and finding gets harder. AI can run the experiments and draft the paper, and submissions to top conferences have soared. The pool of reviewers, and the hours they have to give, has not grown to match. Telling the good papers from the rest is harder every year.
 
-### Discovering good work still takes people
+### Recognizing good work still takes people
 
-Although experiments and writing can be done by AI, discovering high-quality work must rely on humans: human verification of the argument, human taste, and human judgment about whether a question and its conclusions matter.
+AI can run experiments and write papers, but recognizing good work is a human job. It takes a person to check the argument, to exercise taste, and to judge whether the question and its answer matter.
 
-This claim may be questioned at first glance. After all, self-improving AI is all the rage, and Anthropic has had great success training models with Constitutional AI; both look like examples of AI evaluating and discovering good work by itself.
+This may sound doubtful at first. Self-improving AI is the idea of the moment, and Anthropic has had great success training its models with Constitutional AI. Both look like AI judging and discovering good work on its own.
 
-But the purpose of research is, indisputably, to benefit humanity. Only humans can feel and accumulate human experience fully and across every modality. Only humans can say without bias which problems matter, which things bear on our own lives, and which work is more valuable.
+But research exists, beyond dispute, to benefit humanity. Only people can feel and accumulate human experience in full, across every modality. Only people can say without bias which problems matter, which ones touch our own lives, and which work is worth more.
 
-Constitutional AI is in fact a way of amplifying people's current taste and values. As Dario has put it, the constitution is like a letter a deceased parent leaves for their child; but every generation faces a different environment and different challenges, and we cannot expect a parent's letter to keep working once natural, social and economic conditions have changed.
+Constitutional AI, in truth, amplifies the taste and values people hold today. Dario has likened the constitution to a letter left by a deceased parent for a child. But each generation meets its own circumstances and its own challenges, and no parent's letter can be expected to hold good forever as the natural, social and economic world changes.
 
-### Old metrics reward doing; a new one should reward discovering
+### Old metrics reward output. A new one should reward discovery
 
-Citations and the h-index measure completed work: one paper recognizes another by citing it. **Recognition, in other words, is paid in papers.** When AI makes papers cheap and work of mixed quality pours out, that currency inflates and the metrics become less robust. We have already seen paper counts and citations pushed up by abnormal means.
+Citation counts and the h-index measure output: one paper acknowledges another by citing it. Recognition, in other words, is paid for in papers. As AI drives the cost of a paper sharply down and work of uneven quality floods in, that currency inflates and the metrics lose their robustness. We have already seen paper and citation counts inflated by all manner of tricks.
 
-What stays roughly fixed is **the time a scholar can spend reading**. That is where a new metric can stand. We need a measure based on discovering work, to sit alongside the citation-based ones.
+What holds steady is the time a scholar has for reading. That is firm ground for a new metric: one built on discovery, to complement the citation-based ones.
 
 ### The Bole Index
 
-So we designed the Bole Index. It rewards scholars who **use their limited reading time well and recognize a good piece of work before it becomes famous.**
+So we built the Bole Index. It rewards scholars who spend their scarce reading time well and recognize good work before it is famous.
 
 The rules are simple:
 
-- Each scholar gets **two votes a month**, for the two papers they most endorse among those they read that month.
-- At the moment of a vote, the system records the paper's **recognition score**, meaning its citations plus its Bole votes, and grants the voter **Bole shares** equal to the reciprocal. Vote when the score is 8 and you receive 1/8 of a share.
-- A share is worth the paper's **current** recognition score. If the score reaches 8,000 a year later, that 1/8 share is worth 8,000 × 1/8 = 1,000.
-- A scholar's **Bole Index** is the total value of all their shares.
+- Every scholar has two votes a month, to cast for the two papers they most admire of those they read that month.
+- When a vote is cast, the system records the paper's recognition score (its citations plus its Bole votes) and issues the voter Bole shares equal to the reciprocal of that score. A vote cast at a score of 8 earns 1/8 of a share.
+- A share is always worth the paper's current recognition score. If the score reaches 8,000 a year later, that 1/8 share is worth 8,000 × 1/8 = 1,000.
+- A scholar's Bole Index is the combined value of all their shares.
 
-Put differently, the Bole Index records how many times over each paper's recognition has grown since you voted for it, summed across your votes. The earlier you spot work that later proves important, the higher your score. Piling onto an established paper earns almost nothing: vote when the score is already 8,000 and, even if it doubles, you gain 2.
+In other words, the Bole Index records how many times over each paper you backed has grown in recognition since you voted for it. The earlier you spot work that goes on to matter, the more you earn. Backing a paper that is already famous earns next to nothing: vote at a score of 8,000 and, even if the paper doubles from there, your share is worth just 2.
 
 $$
 \text{Bole Index} \;=\; \sum_{\text{your votes}} \frac{\text{recognition now}}{\text{recognition when you voted}}
@@ -63,9 +63,9 @@ $$
 | 100 | 1/100 | 8,000 | 80 |
 | 8,000 | 1/8,000 | 16,000 | 2 |
 
-### Records no one can rewrite
+### A record no one can alter
 
-We use blockchain to guarantee the authenticity of the Bole metric's records. Voting records are stored via IPFS on the servers of multiple universities and institutions and are periodically written to the Base blockchain. All of our code is open source on GitHub. **No administrator can modify the records.**
+We use a blockchain to keep the Bole records honest. Votes are stored over IPFS on servers at multiple universities and institutions, and are periodically written to the Base blockchain. All of our code is open source on GitHub. No administrator can alter the record.
 
 How each part is protected:
 
@@ -89,7 +89,7 @@ flowchart LR
   I --> V
 ```
 
-Swift horses will only become more common. We want the Boles to be seen and rewarded too.
+Swift horses will only grow more numerous. We hope the Boles, too, will be seen and rewarded.
 
 ---
 
