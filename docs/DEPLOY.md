@@ -73,4 +73,4 @@ node verifier/src/cli.ts --rpc https://mainnet.base.org --contract 0x… \
 
 - `data/log.jsonl` 是排序服务器的权威日志，每次写入都会 fsync。请定期备份；已上链的部分可以随时从 IPFS 完整恢复。
 - 未上链的条目（最多一个批次间隔）只存在于排序服务器上。`BATCH_INTERVAL_MS` 越短，丢失窗口越小，但上链交易也越多。
-- 运行在反向代理后面时，限流按 `remoteAddress` 计算，需要在代理层另行限流。
+- 运行在反向代理（Caddy、Nginx 等）后面时，把 `TRUSTED_PROXIES` 设为代理的层数（通常是 1）。服务器从 `X-Forwarded-For` 请求头的右数第 N 项读出用户的真实 IP，按每个用户分别限流。不设置时，所有请求的 IP 都是代理的地址，全体用户共用一份投票额度。设置后，服务器端口只能让代理访问，不能直接对外开放，否则任何人都能伪造这个请求头。

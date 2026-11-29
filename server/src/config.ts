@@ -15,6 +15,8 @@ export const config = {
   port: Number(env('PORT', '8787')),
   publicUrl: env('PUBLIC_URL', `http://localhost:${env('PORT', '8787')}`)!.replace(/\/$/, ''),
   dataDir,
+  /** Number of reverse proxies (e.g. Caddy, Nginx) in front of this server. 0 = clients connect directly. */
+  trustedProxies: Math.max(0, Math.floor(Number(env('TRUSTED_PROXIES', '0')) || 0)),
   webDir: resolve(env('WEB_DIR', fileURLToPath(new URL('../../web/dist', import.meta.url)))!),
 
   /** Dev mode: a local stand-in for ORCID, offline-capable, no chain required. Never in production. */

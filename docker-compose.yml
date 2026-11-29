@@ -25,7 +25,9 @@ services:
       DATA_DIR: /data
       KUBO_URLS: http://ipfs:5001${EXTRA_KUBO_URLS:-}
     volumes: [./data:/data]
-    ports: ["8787:8787"]
+    # Localhost only: users reach the server through the HTTPS reverse proxy (set TRUSTED_PROXIES=1).
+    # Exposing it directly would let anyone forge X-Forwarded-For and bypass rate limiting.
+    ports: ["127.0.0.1:8787:8787"]
     depends_on: [ipfs]
 
   # Independent verifier + pinner: re-verifies the ledger every 10 minutes and

@@ -38,7 +38,7 @@ async function bindAndRedirect(res: Parameters<typeof redirect>[0], orcid: strin
   redirect(res, `/#/bound/${orcid}`);
 }
 
-const voteLimit = rateLimiter(20);
+const voteLimit = rateLimiter(20, config.trustedProxies);
 const router = new Router();
 
 router.on('GET', '/auth/orcid/start', (_req, res, _m, url) => {

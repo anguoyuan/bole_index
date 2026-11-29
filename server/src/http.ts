@@ -101,10 +101,26 @@ export function serveStatic(root: string): Handler {
 }
 
 /** Tiny fixed-window limiter per client IP. */
-export function rateLimiter(perMinute: number) {
+/**
+ * The client's IP address. With `trustedProxies` = 0 this is the TCP peer. Behind N reverse proxies, each proxy
+ * appends the address it received the request from to X-Forwarded-For, so the real client is the N-th entry from
+ * the right. Entries further left were written by the client itself and can be forged, so they are ignored.
+ */
+export function clientIp(req: IncomingMessage, trustedProxies: number): string {
+  const peer = req.socket.remoteAddress ?? '?';
+  if (trustedProxies <= 0) return peer;
+  const header = req.headers['x-forwarded-for'];
+  const list = (Array.isArray(header) ? header.join(',') : (header ?? ''))
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return list[list.length - trustedProxies] ?? list[0] ?? peer;
+}
+
+export function rateLimiter(perMinute: number, trustedProxies = 0) {
   const hits = new Map<string, { n: number; t: number }>();
   return (req: IncomingMessage) => {
-    const ip = req.socket.remoteAddress ?? '?';
+    const ip = clientIp(req, trustedProxies);
     const now = Date.now();
     const h = hits.get(ip);
     if (!h || now - h.t > 60_000) hits.set(ip, { n: 1, t: now });
